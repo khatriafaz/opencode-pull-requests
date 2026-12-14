@@ -1,0 +1,435 @@
+/*
+ * Styles of the Linked items module: the tab, its rows, the link dialog, the composer pill's rows and the session-header
+ * chip. Every selector starts with `.oprs-linked-`; the chip, the panel tab and the dialog draw outside `.oprs-root`, so
+ * they carry the state colour variables themselves. Tokens only: no literal colours, no `var(…, fallback)` pairs.
+ */
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Tokens for the parts that draw outside the panel root                                                              */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-linked-chip,
+.oprs-linked-dialog,
+.oprs-linked-tab,
+.oprs-linked-tip {
+  /* State colours. Green and red ride the theme's state tokens, so they flip with light and dark. */
+  --oprs-open: var(--v2-state-fg-success);
+  --oprs-draft: var(--v2-text-text-muted);
+  --oprs-closed: var(--v2-state-fg-danger);
+  /* The merged violet has no semantic token: the palette's purple pair is the documented stand-in. */
+  --oprs-merged: light-dark(var(--v2-purple-700), var(--v2-purple-400));
+  --oprs-add: var(--v2-state-fg-success);
+  --oprs-del: var(--v2-state-fg-danger);
+  --oprs-warning: var(--v2-state-fg-warning);
+  --oprs-info: var(--v2-state-fg-info);
+  --oprs-hairline: var(--v2-border-border-base);
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* The tab                                                                                                                                                                            */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-linked-view {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* The header row (`.oprs-head`) and its title and actions are the shared panel anatomy from common.css. */
+.oprs-linked-notice {
+  flex: none;
+  padding: 6px 12px 0;
+}
+
+.oprs-linked-scroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0;
+  overflow: auto;
+  padding: 4px 8px 12px;
+}
+
+.oprs-linked-empty {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Rows                                                                                                               */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* `.oprs-row` carries the radius, the hover/active fill and the focus ring; the row only adds its two-line layout and
+ * the chain indent, which arrives as `--oprs-indent` so the stylesheet stays the single source of the padding. */
+.oprs-linked-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px 6px var(--oprs-indent, 8px);
+  cursor: pointer;
+}
+
+.oprs-linked-row:active {
+  background: var(--v2-overlay-simple-overlay-pressed);
+}
+
+/* The rail of a chained pull request: drawn per row so consecutive rows join into one column at the parent's indent. */
+.oprs-linked-row-child::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--oprs-indent, 8px) - 8px);
+  width: 1px;
+  background: var(--v2-border-border-strong);
+}
+
+/* The last child of a run stops the rail at its first line, so the column does not dangle past the stack. */
+.oprs-linked-row-child:has(+ .oprs-linked-row:not(.oprs-linked-row-child))::before {
+  inset-block-end: auto;
+  height: 50%;
+}
+
+.oprs-linked-glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.oprs-linked-waiting {
+  display: inline-flex;
+  color: var(--v2-icon-icon-muted);
+}
+
+.oprs-linked-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The row anchor is the row's real target, so it takes the inset ring the host draws on full-width rows. */
+.oprs-linked-main:focus-visible {
+  outline: 2px solid var(--v2-border-border-focus);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.oprs-linked-headline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  line-height: 16px;
+}
+
+.oprs-linked-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: var(--font-weight-regular, 440);
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-base);
+}
+
+.oprs-linked-signals {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.oprs-linked-watch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--v2-icon-icon-muted);
+}
+
+/* The age closes line 1, so it shares the right edge with the diff stat under it. */
+.oprs-linked-age {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* `.oprs-meta` carries the size and colour of line 2; here it only has to stay on one line. */
+.oprs-linked-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+  line-height: 16px;
+}
+
+.oprs-linked-number {
+  flex: none;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 530);
+  letter-spacing: 0;
+  color: var(--v2-text-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.oprs-linked-meta .oprs-actor {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.oprs-linked-repo {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 8rem;
+}
+
+/* The branches are the elastic item: they give way before the title, the repository or the author do. */
+.oprs-linked-branches {
+  flex: 1 1 4rem;
+  min-width: 2rem;
+}
+
+.oprs-linked-stat {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* The row menu shows on hover or keyboard focus (`.oprs-reveal`) and is tucked into the row's end padding. */
+.oprs-linked-actions {
+  display: inline-flex;
+  flex: none;
+  margin: -4px -4px 0 0;
+}
+
+/* Lower-priority items of line 2 hide by the panel's own width, never the window's. */
+@container oprs (max-width: 360px) {
+  .oprs-linked-repo {
+    display: none;
+  }
+}
+
+@container oprs (max-width: 320px) {
+  .oprs-linked-meta .oprs-actor-login {
+    display: none;
+  }
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Footer                                                                                                             */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* A status line only: the actions live in the header, so the counts are not printed twice. */
+.oprs-linked-footer {
+  flex: none;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: 0.5px solid var(--v2-border-border-base);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--v2-text-text-faint);
+}
+
+.oprs-linked-footer-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.oprs-linked-dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 6px;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Panel tab trigger                                                                                                  */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-linked-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.oprs-linked-tab-number {
+  font-size: 13px;
+  font-weight: var(--font-weight-regular, 440);
+  letter-spacing: -0.04px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Session header chip                                                                                                */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* The host's ghost-muted header button: no border, no fill of its own, 24px tall, and it only reacts on hover. */
+.oprs-linked-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--v2-text-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium, 530);
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.oprs-linked-chip:hover {
+  background: var(--v2-overlay-simple-overlay-hover);
+  color: var(--v2-text-text-base);
+}
+
+.oprs-linked-chip:focus-visible {
+  outline: 2px solid var(--v2-border-border-focus);
+  outline-offset: 2px;
+}
+
+/* Compact: the glyph alone, in a square target the size of the full chip. */
+.oprs-linked-chip-compact {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+}
+
+.oprs-linked-chip-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.oprs-linked-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  max-width: 22rem;
+}
+
+.oprs-linked-tip-head {
+  font-weight: var(--font-weight-medium, 530);
+}
+
+.oprs-linked-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Link dialog                                                                                                        */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-linked-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.oprs-linked-dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.oprs-linked-dialog-label {
+  font-size: 13px;
+  font-weight: var(--font-weight-medium, 530);
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-base);
+}
+
+.oprs-linked-dialog-helper,
+.oprs-linked-dialog-resolving,
+.oprs-linked-dialog-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+.oprs-linked-dialog-helper,
+.oprs-linked-dialog-resolving {
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-linked-dialog-error {
+  color: var(--v2-state-fg-danger);
+  overflow-wrap: anywhere;
+}
+
+/* `.oprs-card` draws the surface; the preview only pads it. */
+.oprs-linked-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+}
+
+.oprs-linked-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.oprs-linked-preview-number {
+  flex: none;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 530);
+  letter-spacing: 0;
+  color: var(--v2-text-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.oprs-linked-preview-title {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium, 530);
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-base);
+}
+
+.oprs-linked-preview-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}

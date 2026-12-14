@@ -1,0 +1,573 @@
+/*
+ * Timeline tab and the floating comment/review composer. Every selector starts with `.oprs-timeline-`; colours come
+ * from the app's `--v2-` tokens, so the tab follows the user's theme, fonts and zoom.
+ *
+ * Chrome metrics: 13px / 440 / 16px rows, meta 12px faint (`--v2-text-text-faint`). Panel anatomy classes
+ * (`.oprs-subhead`, `.oprs-meta`, `.oprs-card`, `.oprs-reveal`) come from common.css; they are used here, never
+ * redefined.
+ */
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Tab frame                                                                                                          */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-timeline-tab {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+/* `.oprs-subhead` supplies the 8px 12px box, the hairline and the row metrics; only the two ends are placed here. */
+.oprs-timeline-bar {
+  justify-content: space-between;
+}
+
+.oprs-timeline-counts {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
+
+.oprs-timeline-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 12px 56px;
+}
+
+.oprs-timeline-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 0.5px solid var(--v2-state-border-warning);
+  background: var(--v2-state-bg-warning);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-timeline-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.oprs-timeline-focus-missing {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-muted);
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Rows and the connector line                                                                                        */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-timeline-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 0;
+}
+
+/* The vertical line behind every marker, through the centre of the 16px marker column (4px + 8px). */
+.oprs-timeline-list::before {
+  content: "";
+  position: absolute;
+  left: 11.5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: color-mix(in srgb, var(--v2-border-border-base) 50%, transparent);
+}
+
+.oprs-timeline-row-wrap {
+  border-radius: 6px;
+}
+
+.oprs-timeline-target {
+  border-radius: 6px;
+  outline: 2px solid var(--v2-border-border-focus);
+  outline-offset: -2px;
+}
+
+/* One line: marker column, text, then the time pushed to the end. No marker disc: the glyph carries the meaning. */
+.oprs-timeline-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 8px 6px 34px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-timeline-marker {
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--v2-icon-icon-muted);
+}
+
+.oprs-timeline-marker-muted {
+  opacity: 0.6;
+}
+
+/* Inline text, so "alice opened this pull request" and "alice's review was dismissed" both read as a sentence. */
+.oprs-timeline-life {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.oprs-timeline-life-text {
+  font-weight: 440;
+  color: var(--v2-text-text-muted);
+}
+
+/* "Merged" and "Closed" are labels, not verbs: they keep the row's own text colour. */
+.oprs-timeline-life-label {
+  font-weight: 530;
+  color: var(--v2-text-text-base);
+}
+
+.oprs-timeline-actor {
+  font-weight: 530;
+  color: var(--v2-text-text-base);
+  overflow-wrap: anywhere;
+}
+
+.oprs-timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--v2-text-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A row's own time sits at its end; the meta line inside a commit or a group title stays left-aligned under its text. */
+.oprs-timeline-row > .oprs-timeline-meta {
+  flex: none;
+  margin-inline-start: auto;
+  justify-content: flex-end;
+}
+
+.oprs-timeline-meta :is(.oprs-actor-login, .oprs-avatar) {
+  font-size: 12px;
+}
+
+.oprs-timeline-dot {
+  opacity: 0.6;
+}
+
+.oprs-timeline-verdict {
+  font-weight: 440;
+  text-transform: lowercase;
+}
+
+/* The verdict word keeps its lowercase copy; the tone only says how the review landed. */
+.oprs-timeline-verdict[data-oprs-timeline-verdict="approved"] {
+  color: var(--v2-state-fg-success);
+}
+
+.oprs-timeline-verdict[data-oprs-timeline-verdict="changes_requested"] {
+  color: var(--v2-state-fg-danger);
+}
+
+.oprs-timeline-dim {
+  opacity: 0.6;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Commits                                                                                                            */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-timeline-commit {
+  width: 100%;
+  cursor: pointer;
+}
+
+.oprs-timeline-commit:hover {
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-timeline-commit-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.oprs-timeline-commit-head {
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Folded runs                                                                                                        */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-timeline-fold {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.oprs-timeline-fold-head {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.oprs-timeline-fold-head:hover {
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-timeline-fold-closed {
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-timeline-fold-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.oprs-timeline-fold-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nested rows keep the row's own 34px marker inset, so their markers sit on the same rail as the outer rows. */
+.oprs-timeline-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0 4px;
+}
+
+/* Right when closed, down when open: the chevron artwork is a down arrow, so closed turns it a quarter. */
+.oprs-timeline-chevron {
+  flex: none;
+  display: inline-flex;
+  color: var(--v2-icon-icon-muted);
+  transform: rotate(-90deg);
+  transition: transform 150ms ease;
+}
+
+.oprs-timeline-chevron-open {
+  transform: rotate(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oprs-timeline-chevron {
+    transition: none;
+  }
+}
+
+:root[data-motion="reduce"] .oprs-timeline-chevron {
+  transition: none;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Reviews, threads and loose comments                                                                                */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-timeline-review-body {
+  padding-left: 34px;
+  padding-right: 8px;
+}
+
+.oprs-timeline-threads {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 34px;
+}
+
+.oprs-timeline-loose .oprs-timeline-threads {
+  padding-left: 0;
+}
+
+/* A full-width card carries its own header, so it sits over the connector line rather than beside a marker. */
+.oprs-timeline-card-row {
+  display: block;
+  padding: 2px 0;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Composer                                                                                                           */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* The detail shell pins this slot to the panel's bottom-right corner; the popover opens upward from the trigger. */
+.oprs-timeline-composer {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* The host's floating capsule: a 32px raised square holding the 24px icon button. */
+.oprs-timeline-composer-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: light-dark(var(--v2-background-bg-base), var(--v2-background-bg-layer-01));
+  box-shadow: var(--v2-elevation-raised);
+  transition: background-color 120ms ease;
+}
+
+/* Open: the capsule takes the host pill's expanded surface instead of drawing a second box inside itself. */
+.oprs-timeline-composer-anchor[data-open="true"] {
+  background: light-dark(var(--v2-background-bg-layer-01), var(--v2-background-bg-layer-02));
+}
+
+/* The pending count is a tag on the capsule's corner, ringed in the panel surface so it reads over both. */
+.oprs-timeline-composer-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--v2-background-bg-accent);
+  color: var(--v2-text-text-contrast);
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--v2-background-bg-base);
+}
+
+/*
+ * Sized against the panel, never the window: the nearest size container is the panel's own `.oprs-root`
+ * (`container-type: inline-size`), whose width is what the popover must fit inside.
+ */
+.oprs-timeline-composer-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(360px, calc(100cqw - 16px));
+  max-height: 60vh;
+  overflow: auto;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--v2-background-bg-base);
+  box-shadow: var(--v2-elevation-floating);
+}
+
+.oprs-timeline-composer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.oprs-timeline-composer-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-base);
+}
+
+.oprs-timeline-composer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.oprs-timeline-composer-form[hidden] {
+  display: none;
+}
+
+.oprs-timeline-composer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.oprs-timeline-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Why the form's primary action is unavailable, laid out before the buttons. */
+.oprs-timeline-composer-meta {
+  order: 0;
+  margin: 0;
+  margin-inline-end: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-faint);
+}
+
+.oprs-timeline-composer-hint {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-faint);
+}
+
+.oprs-timeline-pending {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--v2-background-bg-layer-02);
+}
+
+.oprs-timeline-pending-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-faint);
+}
+
+.oprs-timeline-pending-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.oprs-timeline-pending-path {
+  flex: 0 1 auto;
+  max-width: 60%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v2-text-text-accent);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.oprs-timeline-pending-path:hover {
+  text-decoration: underline;
+}
+
+.oprs-timeline-pending-body {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-timeline-pending-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.oprs-timeline-pending-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.oprs-timeline-review-failure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 0.5px solid var(--v2-state-border-danger);
+  background: var(--v2-state-bg-danger);
+}
+
+.oprs-timeline-review-failure-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-state-fg-danger);
+}

@@ -1,0 +1,335 @@
+/*
+ * The pull request panel: header, new-commits banner, the tab switch row, tab bodies and the floating composer slot.
+ * Every selector starts with `.oprs-detail-`; colours come from the app's `--v2-*` tokens via `common.css`. The panel's
+ * chrome is 13px (the app's small size); the Markdown inside it keeps the app's own 14px content size.
+ */
+
+.oprs-detail {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Header                                                                                                             */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* The panel's first block: the crumb and action row, the title, the author row and the branch row. */
+.oprs-detail-header {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid var(--oprs-hairline);
+}
+
+.oprs-detail-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  row-gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.oprs-detail-crumb-left {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.oprs-detail-repo {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 14rem;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--v2-text-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-detail-repo:hover {
+  color: var(--v2-text-text-base);
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-detail-private,
+.oprs-detail-dot {
+  display: inline-flex;
+  flex: none;
+  color: var(--v2-icon-icon-faint);
+}
+
+.oprs-detail-dot {
+  font-size: inherit;
+  line-height: 20px;
+}
+
+/* The state glyph before the number, in the state's own tone; the number itself stays neutral. */
+.oprs-detail-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.oprs-detail-number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+  font-variant-numeric: tabular-nums;
+  color: var(--v2-text-text-muted);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-detail-number:hover {
+  color: var(--v2-text-text-base);
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-detail-number > :where(svg) {
+  color: var(--v2-icon-icon-faint);
+}
+
+/* One row of 28px controls: the only contrast control is the primary action. */
+.oprs-detail-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  row-gap: 6px;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.oprs-detail-title-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.oprs-detail-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--v2-text-text-base);
+  font-size: 14px;
+  font-weight: 530;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+/* The title's pencil sits right after the words and appears with the row, as the app reveals row actions. */
+.oprs-detail-title-row .oprs-reveal {
+  margin-inline-start: -2px;
+}
+
+.oprs-detail-title-row:hover .oprs-reveal,
+.oprs-detail-title-row:focus-within .oprs-reveal {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.oprs-detail-title-editor {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.oprs-detail-title-editor > :first-child {
+  flex: 1 1 12rem;
+}
+
+.oprs-detail-meta,
+.oprs-detail-branches {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  row-gap: 2px;
+  flex-wrap: wrap;
+  color: var(--v2-text-text-muted);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-detail-meta :where(.oprs-actor-login) {
+  color: var(--v2-text-text-base);
+}
+
+.oprs-detail-branch {
+  max-width: 12rem;
+}
+
+.oprs-detail-branch-head {
+  color: var(--v2-text-text-base);
+}
+
+.oprs-detail-arrow {
+  display: inline-flex;
+  flex: none;
+  color: var(--v2-icon-icon-faint);
+}
+
+.oprs-detail-stacked {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-detail-fork,
+.oprs-detail-files {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* New commits banner                                                                                                 */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-detail-banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  row-gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-bottom: 0.5px solid var(--v2-state-border-warning);
+  background: var(--v2-state-bg-warning);
+}
+
+.oprs-detail-banner-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-detail-banner-text strong {
+  color: var(--v2-state-fg-warning);
+  font-weight: 530;
+}
+
+.oprs-detail-banner-text .oprs-muted {
+  color: var(--v2-text-text-muted);
+}
+
+/* The loading skeleton keeps the header's inline inset, so the panel does not shift sideways when the read lands. */
+.oprs-detail > .oprs-skeleton {
+  padding: 8px 12px;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Tab bodies                                                                                                         */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* One scroll container per tab: the tab itself never scrolls, the body inside it does. */
+.oprs-detail-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.oprs-detail-tab {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.oprs-detail-tab[hidden] {
+  display: none;
+}
+
+/* A failed read keeps the panel's frame: the note sits in the body area, as the app's own failure block does. */
+.oprs-detail-failure {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 24px;
+}
+
+/* The floating composer sits over the tab body, bottom-right, as T3 Code places it. */
+.oprs-detail-composer-slot {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  max-width: calc(100% - 24px);
+  justify-content: flex-end;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Narrow panels: the action row moves under the crumb instead of breaking in the middle of the group.               */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+@container oprs (max-width: 460px) {
+  .oprs-detail-header {
+    padding: 8px;
+  }
+
+  .oprs-detail-crumbs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .oprs-detail-actions {
+    justify-content: flex-end;
+  }
+
+  .oprs-detail-repo {
+    max-width: 9rem;
+  }
+
+  .oprs-detail-branch {
+    max-width: 8rem;
+  }
+}

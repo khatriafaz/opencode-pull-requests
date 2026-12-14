@@ -1,0 +1,741 @@
+/*
+ * The Code tab: the diff scope bar, the file tree, and one card per changed file with its header, the diff table drawn
+ * from the hunks, and the conversations and comment editor hanging under their lines. Every selector starts with
+ * `.oprs-code-`; colours come from the app's `--v2-` tokens.
+ *
+ * Chrome metrics: 13px / 440 / 16px rows, meta 12px faint; the diff itself is mono 12px on 20px rows. Panel anatomy
+ * classes (`.oprs-subhead`, `.oprs-meta`, `.oprs-card`, `.oprs-reveal`) come from common.css; use them, never redefine
+ * them.
+ */
+
+.oprs-code {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Toolbar                                                                                                           */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* `.oprs-subhead` supplies the row metrics and the hairline; the toolbar only refuses to wrap. */
+.oprs-code-toolbar {
+  flex-wrap: nowrap;
+}
+
+/*
+ * Both host fields are fixed 280px controls (`[data-component="select-v2"]`, `[data-component="text-input-v2"]`); they
+ * are sized to the panel here instead, or they push the whole tab into a horizontal scroll.
+ */
+.oprs-code-scope,
+.oprs-code-scope[data-component="select-v2"] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 200px;
+}
+
+.oprs-code-filter {
+  display: flex;
+  flex: 1 1 120px;
+  min-width: 72px;
+  max-width: 220px;
+}
+
+.oprs-code-filter .oprs-code-filter-input,
+.oprs-code-filter [data-component="text-input-v2"] {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+/* "N files · x of N viewed": meta under the toolbar, as the host prints a list's counts. */
+.oprs-code-count {
+  flex: none;
+  padding: 6px 12px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Body, file tree and banners                                                                                       */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-code-body {
+  gap: 10px;
+  padding-bottom: 56px;
+}
+
+.oprs-code-banner {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 0.5px solid var(--v2-state-border-warning);
+  background: var(--v2-state-bg-warning);
+  color: var(--v2-state-fg-warning);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-code-tree {
+  flex: none;
+  max-height: 180px;
+  overflow: auto;
+  padding: 0 0 4px;
+  border: 0;
+  border-top: 0.5px solid var(--v2-border-border-base);
+  border-radius: 0;
+  background: none;
+}
+
+.oprs-code-tree-title {
+  padding: 4px 8px 6px;
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-base);
+}
+
+.oprs-code-tree-group + .oprs-code-tree-group {
+  margin-top: 2px;
+}
+
+.oprs-code-tree-dir {
+  padding: 6px 8px 2px;
+  font-size: 11px;
+  font-weight: 530;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-code-tree-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-code-tree-file:hover {
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-code-tree-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--v2-font-family-sans);
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-code-tree-count {
+  flex: none;
+  display: inline-flex;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 440;
+  letter-spacing: 0.05px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* File card                                                                                                         */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* `.oprs-card` draws the surface (radius 6, base fill, 0.5px ring); the card only clips its own scroll. */
+.oprs-code-file {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.oprs-code-file-viewed :is(.oprs-code-dir, .oprs-code-name) {
+  color: var(--v2-text-text-muted);
+}
+
+/* One 32px row that never wraps: the directory truncates before anything else gives way. */
+.oprs-code-file-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+/* The header's hairline only matters while the diff is drawn under it. */
+.oprs-code-file-open .oprs-code-file-head {
+  border-bottom: 0.5px solid var(--v2-border-border-base);
+}
+
+.oprs-code-chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--v2-icon-icon-muted);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-code-chevron:hover {
+  color: var(--v2-text-text-base);
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+/* The status is the host's change letter: 11px, 530, tabular, coloured by state. */
+.oprs-code-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-family: var(--v2-font-family-sans);
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 1;
+  letter-spacing: 0.05px;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-code-status[data-status="added"] {
+  color: var(--v2-state-fg-success);
+}
+
+.oprs-code-status[data-status="removed"] {
+  color: var(--v2-state-fg-danger);
+}
+
+.oprs-code-status[data-status="modified"] {
+  color: var(--v2-state-fg-info);
+}
+
+.oprs-code-status[data-status="renamed"],
+.oprs-code-status[data-status="copied"] {
+  color: var(--v2-text-text-muted);
+}
+
+/* Sans 13px as the host's file header prints a path; only machine text (the diff) stays mono. */
+.oprs-code-path {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--v2-font-family-sans);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-base);
+}
+
+/* The directory is the part that truncates, from its start, so the file name always stays whole. */
+.oprs-code-dir {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 100 auto;
+  direction: rtl;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 440;
+  color: var(--v2-text-text-muted);
+}
+
+/* A left-to-right mark after the path keeps its trailing slash at the end in the right-to-left truncation box. */
+.oprs-code-dir::after {
+  content: "\200E";
+}
+
+/* The name only gives way, with an ellipsis, once the directory has shrunk to nothing. */
+.oprs-code-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 530;
+  color: var(--v2-text-text-base);
+}
+
+.oprs-code-old-path {
+  flex: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--v2-text-text-faint);
+  text-decoration: line-through;
+}
+
+.oprs-code-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+  flex: none;
+}
+
+.oprs-code-head-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* A path and a count never squeeze each other out at 360px. */
+.oprs-code-file-head > .oprs-diffstat {
+  flex: none;
+}
+
+.oprs-code-file-head > .oprs-chip {
+  flex: none;
+}
+
+/* Inner focus rings sit inside the clipped card. */
+.oprs-code-file :is(button, [tabindex]):focus-visible {
+  outline-offset: -2px;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Diff table                                                                                                        */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-code-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.oprs-code-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-family: var(--v2-font-family-code);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.oprs-code-table td {
+  vertical-align: top;
+}
+
+.oprs-code-wrap .oprs-code-table {
+  width: 100%;
+}
+
+.oprs-code-hunk td {
+  height: 24px;
+  padding: 0 8px;
+  background: var(--v2-background-bg-layer-01);
+  color: var(--v2-text-text-muted);
+  font-size: 12px;
+  font-weight: 440;
+  white-space: nowrap;
+}
+
+.oprs-code-wrap .oprs-code-hunk td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The row tint, never an outline around it; an overlay so a changed row keeps its own tint underneath. */
+.oprs-code-line:hover > td {
+  background-image: linear-gradient(
+    var(--v2-overlay-simple-overlay-hover),
+    var(--v2-overlay-simple-overlay-hover)
+  );
+}
+
+/* The host's diff tints: green-600 5% / green-800 10%, red-600 5% / 10% (light / dark). */
+.oprs-code-line.oprs-code-add,
+.oprs-code-cell-add {
+  background: light-dark(
+    color-mix(in srgb, var(--v2-green-600) 5%, transparent),
+    color-mix(in srgb, var(--v2-green-800) 10%, transparent)
+  );
+}
+
+.oprs-code-line.oprs-code-del,
+.oprs-code-cell-del {
+  background: light-dark(
+    color-mix(in srgb, var(--v2-red-600) 5%, transparent),
+    color-mix(in srgb, var(--v2-red-600) 10%, transparent)
+  );
+}
+
+.oprs-code-line.oprs-code-add {
+  color: light-dark(var(--v2-green-1200), var(--v2-text-text-base));
+}
+
+.oprs-code-line.oprs-code-del {
+  color: light-dark(var(--v2-red-1200), var(--v2-text-text-base));
+}
+
+/* A line the reader picked for a comment. */
+.oprs-code-picked {
+  background: color-mix(in srgb, var(--v2-background-bg-accent) 20%, transparent);
+}
+
+/* The gutter holds the hover "+" in a 20px column that adds nothing to read past. */
+.oprs-code-gutter {
+  width: 20px;
+  padding: 0;
+  text-align: center;
+}
+
+.oprs-code-gutter-action {
+  display: inline-flex;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.oprs-code-line:hover .oprs-code-gutter-action,
+.oprs-code-gutter-action:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .oprs-code-gutter-action {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oprs-code-gutter-action {
+    transition: none;
+  }
+}
+
+:root[data-motion="reduce"] .oprs-code-gutter-action {
+  transition: none;
+}
+
+.oprs-code-num {
+  min-width: 3ch;
+  padding: 0 8px 0 2ch;
+  text-align: end;
+  color: var(--v2-text-text-faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.oprs-code-num-add {
+  color: light-dark(var(--v2-green-900), var(--v2-green-400));
+}
+
+.oprs-code-num-del {
+  color: light-dark(var(--v2-red-800), var(--v2-red-500));
+}
+
+.oprs-code-num.oprs-code-picked {
+  color: var(--v2-text-text-accent);
+}
+
+.oprs-code-number {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+
+.oprs-code-number:hover {
+  color: var(--v2-text-text-base);
+}
+
+/* The +/− sign column stays: it is the reader's familiar GitHub diff. */
+.oprs-code-sign {
+  width: 1ch;
+  padding: 0 2px;
+  user-select: none;
+}
+
+.oprs-code-text {
+  padding: 0 10px 0 6px;
+  white-space: pre;
+}
+
+/* Split panes are separated by space, not by a rule down the middle. */
+.oprs-code-text-old {
+  padding-inline-end: 2ch;
+}
+
+.oprs-code-wrap .oprs-code-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.oprs-code-annotation > td {
+  padding: 12px;
+  background: color-mix(in srgb, var(--v2-background-bg-accent) 6%, transparent);
+  white-space: normal;
+  font-family: var(--v2-font-family-sans);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.oprs-code-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  border: 0;
+}
+
+.oprs-code-lazy {
+  min-height: 90px;
+}
+
+.oprs-code-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-code-notice p {
+  margin: 0;
+}
+
+/* A focused line flashes once so the eye lands on it. */
+@keyframes oprs-code-flash {
+  0% {
+    background: color-mix(in srgb, var(--v2-background-bg-accent) 20%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.oprs-code-flash > td {
+  animation: oprs-code-flash 1.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oprs-code-flash > td {
+    animation: none;
+    outline: 2px solid var(--v2-border-border-focus);
+    outline-offset: -2px;
+  }
+}
+
+:root[data-motion="reduce"] .oprs-code-flash > td {
+  animation: none;
+  outline: 2px solid var(--v2-border-border-focus);
+  outline-offset: -2px;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Conversations, pending comments and the editor                                                                    */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-code-comment {
+  margin: 8px 0;
+}
+
+.oprs-code-comment-path {
+  padding: 0 2px;
+  color: var(--v2-text-text-faint);
+}
+
+/* The host's line-comment shell: layer-01 with the raised elevation, no border. */
+.oprs-code-pending {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--v2-background-bg-layer-01);
+  box-shadow: var(--v2-elevation-raised);
+}
+
+.oprs-code-pending-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.oprs-code-pending-range {
+  flex: 1;
+  min-width: 0;
+  color: var(--v2-text-text-faint);
+}
+
+.oprs-code-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--v2-background-bg-layer-01);
+  box-shadow: var(--v2-elevation-raised);
+}
+
+/* The editor's field is borderless inside the shell, so the two surfaces never read as one box inside another. */
+.oprs-code-editor .oprs-textarea {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  min-height: 48px;
+}
+
+.oprs-code-editor-head {
+  margin-bottom: 0;
+  color: var(--v2-text-text-faint);
+}
+
+.oprs-code-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.oprs-code-editor-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 530;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-faint);
+}
+
+.oprs-code-editor-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.oprs-code-orphans {
+  border-top: 0.5px solid var(--v2-border-border-base);
+  padding: 4px 0 8px;
+}
+
+.oprs-code-orphans-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v2-text-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 530;
+  letter-spacing: -0.04px;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.oprs-code-orphans-toggle:hover {
+  color: var(--v2-text-text-base);
+}
+
+.oprs-code-orphan-count {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 2px;
+  border: 0.5px solid var(--v2-border-border-base);
+  background: var(--v2-background-bg-layer-02);
+  font-size: 11px;
+  font-weight: 530;
+  letter-spacing: 0.05px;
+  font-variant-numeric: tabular-nums;
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-code-orphans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Pending review footer                                                                                             */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* The trailing 56px keeps the floating composer capsule off the hint. */
+.oprs-code-footer {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-inline-end: 56px;
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-code-footer-count {
+  font-weight: 530;
+  color: var(--v2-text-text-base);
+  white-space: nowrap;
+}
+
+.oprs-code-footer-hint {
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 530;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-faint);
+  overflow-wrap: anywhere;
+}
+
+/* Split view: both panes share one gutter width, whatever their line numbers. */
+.oprs-code-table-split .oprs-code-num {
+  width: 4ch;
+}
+
+.oprs-code-table-split .oprs-code-sign {
+  width: 1.5ch;
+}

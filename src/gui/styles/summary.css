@@ -1,0 +1,681 @@
+/*
+ * Summary tab and the conversation cards the Summary and Timeline tabs share. Every selector starts with
+ * `.oprs-summary-`, and colours come from the app's `--v2-*` tokens via `common.css`. The panel's chrome is 13px; the
+ * Markdown inside a card or the description keeps the app's own 14px content size.
+ */
+
+.oprs-summary {
+  /* Sticky section heads stick to the top edge of the scroller, so the scroller's top padding is the meta block's. */
+  padding-block-start: 0;
+}
+
+.oprs-summary > .oprs-summary-meta {
+  margin-block-start: 12px;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Meta rows                                                                                                          */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-summary-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 2px 10px;
+  border-bottom: 0.5px solid var(--v2-border-border-base);
+}
+
+/* A property row: one fixed label column, so both values start on the same x. */
+.oprs-summary-meta-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 28px;
+}
+
+.oprs-summary-meta-label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--v2-text-text-muted);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  white-space: nowrap;
+}
+
+.oprs-summary-meta-value {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  row-gap: 6px;
+  color: var(--v2-text-text-base);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+/* "None": a fact, not a value. */
+.oprs-summary-none {
+  color: var(--v2-text-text-faint);
+}
+
+.oprs-summary-avatars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Each reviewer's verdict is a 1.5px ring in its tone, drawn outside the avatar with no gap ring under it. */
+.oprs-summary-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  border-radius: 50%;
+}
+
+.oprs-summary-avatar:hover {
+  z-index: 1;
+}
+
+.oprs-summary-tone-approved {
+  box-shadow: 0 0 0 1.5px var(--oprs-open);
+}
+
+.oprs-summary-tone-changes {
+  box-shadow: 0 0 0 1.5px var(--oprs-del);
+}
+
+.oprs-summary-tone-dismissed {
+  box-shadow: 0 0 0 1.5px var(--v2-text-text-muted);
+}
+
+.oprs-summary-tone-pending {
+  box-shadow: 0 0 0 1.5px var(--oprs-warning);
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Description                                                                                                        */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* The description is the host's content; the pencil lives in the section heading's actions slot. */
+.oprs-summary-description {
+  display: block;
+  min-width: 0;
+}
+
+.oprs-summary-description > :where([data-component="markdown"]) {
+  margin: 0;
+}
+
+/* The pencil shows while its section heading is hovered or focused, and stays reachable by keyboard. */
+.oprs-summary-edit {
+  flex: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.oprs-section-head:hover .oprs-summary-edit,
+.oprs-section-head:focus-within .oprs-summary-edit {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .oprs-summary-edit {
+    opacity: 1;
+  }
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Markdown editor                                                                                                    */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-summary-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* A read-only surface, not a field: the layer-01 fill says so. */
+.oprs-summary-editor-preview {
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--v2-background-bg-layer-01);
+}
+
+.oprs-summary-editor-preview > :where([data-component="markdown"]) {
+  margin: 0;
+}
+
+.oprs-summary-editor-nothing {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--v2-text-text-muted);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+/* One footer row: the mode switch at the start, the two buttons at the end. */
+.oprs-summary-editor-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.oprs-summary-editor-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Checks                                                                                                             */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-summary-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.oprs-summary-check {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  border-radius: 4px;
+}
+
+.oprs-summary-check:hover {
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-summary-check-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.oprs-summary-check-main:disabled {
+  cursor: default;
+}
+
+.oprs-summary-check-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--v2-text-text-base);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-summary-check-workflow {
+  max-width: 9rem;
+  color: var(--v2-text-text-faint);
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+}
+
+.oprs-summary-check-status {
+  flex: none;
+  color: var(--v2-text-text-muted);
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* One quiet icon instead of a column of "Fix" buttons; it appears with its row. */
+.oprs-summary-check-action {
+  display: inline-flex;
+  flex: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.oprs-summary-check:hover .oprs-summary-check-action,
+.oprs-summary-check:focus-within .oprs-summary-check-action {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .oprs-summary-check-action {
+    opacity: 1;
+  }
+}
+
+.oprs-summary-approve {
+  display: flex;
+  justify-content: flex-start;
+  padding-block: 6px 0;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Conversation header actions and banners                                                                            */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-summary-comment-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.oprs-summary-banner {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 0.5px solid var(--v2-state-border-warning);
+  background: var(--v2-state-bg-warning);
+  color: var(--v2-text-text-muted);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-summary-muted-line {
+  margin: 0;
+  padding: 6px 0;
+  color: var(--v2-text-text-muted);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-summary-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.oprs-summary-page {
+  width: 100%;
+  justify-content: center;
+  margin-block: 2px;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Comment and review-body card                                                                                       */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-summary-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+  padding: 12px;
+}
+
+/* A reply inside a thread: no shell of its own, attached to what it answers by a 2px rule. */
+.oprs-summary-card-compact {
+  gap: 4px;
+  padding: 0;
+  padding-inline-start: 12px;
+  border-radius: 0;
+  border-inline-start: 2px solid var(--v2-background-bg-layer-03);
+  background: none;
+  box-shadow: none;
+}
+
+.oprs-summary-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.oprs-summary-card-identity {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-summary-card-actor {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A comment's author is its row title. */
+.oprs-summary-card-author {
+  color: var(--v2-text-text-base);
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-summary-card-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.oprs-summary-card-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.oprs-summary-card-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.oprs-summary-card-body > :where([data-component="markdown"]) {
+  margin: 0;
+}
+
+/* Clicking the time opens the remark on the host; it reads as meta text, not a button. */
+.oprs-summary-time {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v2-text-text-faint);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.oprs-summary-time:hover {
+  color: var(--v2-text-text-base);
+}
+
+/* The ring a revealed card wears for a moment after the panel scrolls to it. */
+.oprs-summary-flash {
+  animation: oprs-summary-flash 2.4s ease-out;
+}
+
+@keyframes oprs-summary-flash {
+  0%,
+  40% {
+    box-shadow: 0 0 0 2px var(--v2-border-border-focus);
+  }
+  100% {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oprs-summary-flash {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--v2-border-border-focus);
+  }
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Reactions                                                                                                          */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-summary-reactions {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  row-gap: 4px;
+}
+
+.oprs-summary-reaction {
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 0.5px solid var(--v2-border-border-base);
+  background: var(--v2-background-bg-layer-02);
+  color: var(--v2-text-text-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-summary-reaction:hover:not(:disabled) {
+  border-color: var(--v2-border-border-strong);
+}
+
+.oprs-summary-reaction:disabled {
+  cursor: default;
+}
+
+.oprs-summary-reaction-on {
+  background: var(--v2-background-bg-layer-03);
+  border-color: var(--v2-border-border-strong);
+  color: var(--v2-text-text-base);
+}
+
+.oprs-summary-reaction-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Review thread                                                                                                      */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-summary-thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--v2-background-bg-layer-01);
+}
+
+.oprs-summary-thread-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.oprs-summary-thread-collapsed .oprs-summary-thread-head {
+  min-height: 32px;
+  padding: 6px 12px;
+}
+
+.oprs-summary-thread-identity {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.oprs-summary-thread-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--v2-text-text-muted);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.oprs-summary-thread-toggle:hover {
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-summary-location {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v2-text-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.oprs-summary-location:hover {
+  color: var(--v2-text-text-base);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.oprs-summary-thread-count {
+  flex: none;
+  color: var(--v2-text-text-muted);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+}
+
+.oprs-summary-thread-preview {
+  flex: 1 1 10rem;
+  min-width: 4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v2-text-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+  text-align: start;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.oprs-summary-thread-preview:hover {
+  color: var(--v2-text-text-base);
+}
+
+/* A preview of the code a thread hangs on: four lines, then scroll. */
+.oprs-summary-hunk {
+  max-height: 6.5em;
+  margin: 0 12px 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--v2-background-bg-layer-02);
+  overflow: auto;
+  white-space: pre;
+  color: var(--v2-text-text-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.oprs-summary-thread-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+/* A comment inside a thread sits on the thread's surface, raised so the nesting reads in both themes. */
+.oprs-summary-thread .oprs-summary-card {
+  padding: 10px 12px;
+  box-shadow: var(--v2-elevation-raised);
+}
+
+.oprs-summary-thread .oprs-summary-card-compact {
+  padding: 0;
+  padding-inline-start: 12px;
+  box-shadow: none;
+}
+
+.oprs-summary-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.oprs-summary-reply-buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Narrow panels                                                                                                      */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+@container oprs (max-width: 430px) {
+  .oprs-summary-check-workflow {
+    display: none;
+  }
+
+  .oprs-summary-thread-preview {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+}
+
+@container oprs (max-width: 340px) {
+  .oprs-summary-meta-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

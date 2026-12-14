@@ -1,0 +1,641 @@
+/*
+ * The pull request list tab. Every selector starts with `.oprs-list-` (plus the shared `.oprs-` helpers), so the panel
+ * can be a 200 px side panel or half the window: each line stays single-line and lower-priority items hide by width.
+ *
+ * Chrome is the host's: 13 px / 440 on a 16 px line for rows, 12 px meta, 0.5 px hairlines, state tokens only.
+ */
+
+.oprs-list {
+  min-width: 0;
+  /* Row layout queries: everything below asks the list's own width, never the window's. */
+  container-type: inline-size;
+  container-name: oprs oprs-list;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Header                                                                                                             */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* The shared `.oprs-head` anatomy, repeated here so the header is right whether or not common.css has landed. */
+.oprs-list-head {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--v2-border-border-base);
+  flex-shrink: 0;
+}
+
+.oprs-list-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--v2-text-text-base);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-list-repo svg {
+  flex: none;
+  color: var(--v2-icon-icon-muted);
+}
+
+.oprs-list-repo:hover {
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-list-repo:hover svg {
+  color: var(--v2-text-text-base);
+}
+
+.oprs-list-head > .oprs-head-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+
+.oprs-list-count {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--v2-text-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Controls                                                                                                           */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+/* Row one: the state switch and the one control menu. Same anatomy as the shared `.oprs-subhead`. */
+.oprs-list-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-bottom: 0.5px solid var(--v2-border-border-base);
+  flex-shrink: 0;
+}
+
+/* The switch compresses with the row instead of overflowing the panel. */
+.oprs-list-controls .oprs-segmented {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.oprs-list-controls .oprs-segment {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.oprs-list-controls .oprs-segment > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oprs-list-filter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/* Row two: the search field, full width under the controls. */
+.oprs-list-searchrow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 12px 10px;
+  border-bottom: 0.5px solid var(--v2-border-border-base);
+  flex-shrink: 0;
+}
+
+.oprs-list-search {
+  flex: none;
+  min-width: 0;
+}
+
+/* The host field is a fixed 280 px wide and never grows; it fills the panel here instead. */
+.oprs-list-search [data-component="text-input-v2"],
+.oprs-list-search-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.oprs-list-search [data-component="text-input-v2"] {
+  flex: 1 1 auto;
+}
+
+.oprs-list-hint {
+  margin: -2px 0 0;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-faint);
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Groups and rows                                                                                                    */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-list-scroll {
+  gap: 8px;
+  padding: 6px 6px 10px;
+}
+
+.oprs-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+/* The host's sticky list header: an opaque 28 px band the rows scroll under. */
+.oprs-list-group-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--v2-background-bg-base);
+  color: var(--v2-text-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-list-group-head:hover {
+  background: var(--v2-overlay-simple-overlay-hover);
+  color: var(--v2-text-text-base);
+}
+
+.oprs-list-group-chevron {
+  flex: none;
+  color: var(--v2-icon-icon-faint);
+  transition: transform 150ms ease;
+}
+
+.oprs-list-group-chevron-closed {
+  transform: rotate(-90deg);
+}
+
+.oprs-list-group-title {
+  flex: none;
+  white-space: nowrap;
+}
+
+.oprs-list-group-count {
+  flex: none;
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.oprs-list-rows {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Two lines, never three: the title line and the meta line, both single-line. */
+.oprs-list-row {
+  --oprs-row-fill: transparent;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  /* Room for the trailing menu, which floats at the row's end. */
+  padding-inline-end: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-list-row:hover {
+  --oprs-row-fill: var(--v2-overlay-simple-overlay-hover);
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-list-row[aria-current="true"],
+.oprs-list-row-active {
+  --oprs-row-fill: var(--v2-overlay-simple-overlay-pressed);
+  background: var(--v2-overlay-simple-overlay-pressed);
+}
+
+/* The shared focus rule is looser than the row's own ring, so the row restates it at equal specificity. */
+.oprs-root .oprs-list-row:focus-visible {
+  outline: 2px solid var(--v2-border-border-focus);
+  outline-offset: -2px;
+}
+
+.oprs-list-row-lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.oprs-list-row-titleline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  /* The 16 px state glyph and the 16 px title line share one band. */
+  min-height: 16px;
+}
+
+.oprs-list-row-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-base);
+}
+
+.oprs-list-row-fresh {
+  color: var(--v2-text-text-base);
+  font-weight: 530;
+}
+
+.oprs-list-row-linked {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--v2-icon-icon-muted);
+}
+
+.oprs-list-row-signals {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.oprs-list-checks {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.oprs-list-checks:hover {
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-list-comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  color: var(--v2-text-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.oprs-list-row-age {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--v2-text-text-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Line two: the machine facts, in the host's 12 px meta. */
+.oprs-list-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 0 6px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--v2-text-text-muted);
+  white-space: nowrap;
+}
+
+.oprs-list-row-meta .oprs-actor {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Sans and tabular: the number is chrome, not machine text, and it carries no state colour. */
+.oprs-list-row-number {
+  flex: none;
+  font-size: 12px;
+  font-weight: 440;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--v2-text-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.oprs-list-row-branches {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 45%;
+  color: var(--v2-text-text-muted);
+  white-space: nowrap;
+}
+
+.oprs-list-row-branch {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.oprs-list-row-arrow {
+  flex: none;
+  color: var(--v2-text-text-faint);
+}
+
+.oprs-list-row-labels {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.oprs-list-label-overflow {
+  flex: none;
+  color: var(--v2-text-text-faint);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.05px;
+  white-space: nowrap;
+}
+
+.oprs-list-row-side {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+/* The row menu floats at the row's end, so a revealed action never moves the two lines. */
+.oprs-list-row-menu {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 4px;
+  display: flex;
+  align-items: center;
+  transform: translateY(-50%);
+}
+
+/* Reveal-on-hover, with the shared `.oprs-reveal` falling back to this when it is not in common.css yet. */
+.oprs-list-row .oprs-reveal {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.oprs-list-row:hover .oprs-reveal,
+.oprs-list-row:focus-within .oprs-reveal,
+.oprs-list-row .oprs-reveal:has([aria-expanded="true"]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .oprs-list-row .oprs-reveal {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Quick actions float over the row's end while Shift is held: 24 px host buttons over the row's own fill. */
+.oprs-list-row-speed {
+  --oprs-speed-fade: 20px;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: var(--oprs-speed-fade) 2px;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+  background:
+    linear-gradient(to right, transparent, var(--oprs-row-fill) var(--oprs-speed-fade)),
+    linear-gradient(to right, transparent, var(--v2-background-bg-base) var(--oprs-speed-fade));
+}
+
+.oprs-list-row-speed:dir(rtl) {
+  background:
+    linear-gradient(to left, transparent, var(--oprs-row-fill) var(--oprs-speed-fade)),
+    linear-gradient(to left, transparent, var(--v2-background-bg-base) var(--oprs-speed-fade));
+}
+
+/* Lower-priority facts drop before the line wraps or the title loses its room. */
+@container oprs-list (max-width: 440px) {
+  .oprs-list-row-side {
+    display: none;
+  }
+}
+
+@container oprs-list (max-width: 380px) {
+  .oprs-list-row-labels {
+    display: none;
+  }
+
+  .oprs-list-row-branches {
+    max-width: 60%;
+  }
+}
+
+@container oprs-list (max-width: 340px) {
+  .oprs-list-row-branches {
+    max-width: 45%;
+  }
+}
+
+@container oprs-list (max-width: 320px) {
+  .oprs-list-row-branches {
+    display: none;
+  }
+}
+
+@container oprs-list (max-width: 280px) {
+  .oprs-list-row-number {
+    display: none;
+  }
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Paging, notes and unavailable states                                                                               */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-list-more {
+  display: flex;
+  padding: 2px 0 4px;
+}
+
+.oprs-list-more-button {
+  width: 100%;
+  justify-content: flex-start;
+  padding-inline: 8px;
+}
+
+.oprs-list-note {
+  margin: 0;
+  padding: 0 12px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--v2-text-text-faint);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* Centred above the fold, matching the empty panel it stands in for (the shared Empty carries the bias). */
+.oprs-list-unavailable {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+/* Checks dialog                                                                                                      */
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+.oprs-list-checks-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 64px;
+}
+
+.oprs-list-checks-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--v2-text-text-muted);
+}
+
+.oprs-list-checks-empty {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--v2-text-text-muted);
+  text-align: center;
+}
+
+/* The dialog body is the scroller, so the list has none of its own. */
+.oprs-list-checks-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oprs-list-check {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.oprs-list-check:hover:not(:disabled) {
+  background: var(--v2-overlay-simple-overlay-hover);
+}
+
+.oprs-list-check:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.oprs-list-check-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.oprs-list-check-status {
+  flex: none;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--v2-text-text-faint);
+}
