@@ -25,7 +25,8 @@
     "bundle": "vite build",
     "dev": "vite build --watch",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test",
+    "check": "bun run typecheck && bun test && bun run bundle"
   },
   "dependencies": {
     "@opencode/plugin": "2.5.1"

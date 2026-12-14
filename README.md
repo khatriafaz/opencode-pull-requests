@@ -75,10 +75,16 @@ use. Try it on a pull request you do not mind experimenting with, and please rep
 
 ```sh
 bun install
+bun run check       # typecheck, unit tests and bundle, in that order
+bun run dev         # rebuilds the GUI bundle on change; the app reloads it
+```
+
+The steps `check` runs are also available one at a time:
+
+```sh
 bun run typecheck   # tsc --noEmit
 bun test            # unit tests
 bun run bundle      # builds dist/gui-experimental.cjs (required after GUI changes)
-bun run dev         # rebuilds the GUI bundle on change; the app reloads it
 ```
 
 Layout: `src/index.ts` (server part), `src/server/**` (GitHub client, link store, sync, watches, tools),
